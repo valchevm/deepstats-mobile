@@ -148,3 +148,20 @@ test('V27 match visibility, concise card and responsive archive contracts',()=>{
  assert.match(css,/\.ds27-profile-grid/);
  assert.match(css,/\.ds27-archive-tabs/);
 });
+
+test('OA bot and strategy tester are reachable from Profile and cached',()=>{
+ assert.match(app,/data-goto="oa"/);
+ assert.match(app,/data-goto="tester"/);
+ assert.match(app,/window\.dsOA\.dashboard\(\)/);
+ assert.match(app,/window\.dsOA\.tester\(\)/);
+ const oaUrl=html.match(/\/oa\.js\?v=\d+/)?.[0];
+ assert.ok(oaUrl,'oa.js script tag');
+ assert.ok(sw.includes(oaUrl),'oa.js in service worker cache');
+ const oa=read('public/oa.js');
+ assert.match(oa,/window\.dsOA=\{dashboard,tester\}/);
+ assert.match(oa,/\/api\/oracle-archive\?/);
+ const api=read('lib/_route_oa.js');
+ assert.match(read('api/oracle-archive.js'),/startsWith\('oa-'\)\)return oaRoute/);
+ assert.match(api,/kind==='tester'/);
+ assert.match(api,/if\(!admin\(req\)\)return res\.status\(403\)/);
+});

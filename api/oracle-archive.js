@@ -7,6 +7,7 @@ import importOddsLegacy from '../lib/_route_oracle-import-odds-legacy.js';
 import importSelections from '../lib/_route_oracle-import-selections.js';
 import importStrategies from '../lib/_route_oracle-import-strategies.js';
 import oracleStats from '../lib/_route_oracle-stats.js';
+import oaRoute from '../lib/_route_oa.js';
 import {timingSafeEqual} from 'node:crypto';
 import oracledb from 'oracledb';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';
@@ -32,6 +33,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
  // Preserve legacy API behavior by forwarding the complete request to the
  // original handler. Rewrites supply only kind; headers, body and user query stay intact.
+ if(String(req.query.kind||'').startsWith('oa-'))return oaRoute(req,res); // OA bot + strategy tester (own app/admin auth)
  const migrated=migratedHandlers[req.query.kind];
  if(migrated)return migrated(req,res);
  if(req.query.kind==='diagnostic')return oracleCheck(req,res);

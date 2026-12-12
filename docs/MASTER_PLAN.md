@@ -1,5 +1,5 @@
 # DeepStats — Master System Plan
-Last reviewed: 2026-11-16 (V20)
+Last reviewed: 2026-12-12 (V23 OA)
 Repository: https://github.com/valchevm/deepstats-mobile
 Status convention: [x] Code found in repository; [ ] Not yet verified or incomplete. **Code present does not mean production validated.**
 
@@ -203,3 +203,13 @@ For each logical GitHub change:
 - `scripts/daily-raw-oracle-snapshot.mjs` now issues **100-row source/Oracle chunks**, rather than 500-row chunks, for the automatic `Daily lossless Oracle Sheets snapshot` workflow. The last chunk of each tab may be smaller.
 - Source snapshot verification and no-delete policies remain unchanged. Tests assert exact partition boundaries, resume behavior, and quota handling on 100-row chunks.
 - This adjustment increases the number of requests; existing pacing and Google Sheets 429 cooldown remain essential. A successful production run must still be verified separately.
+
+### 2026-12-12 — V23: OA бот и Тестер на стратегии
+- [x] Source implemented: Profile → **OA бот** (live signals from the "OA Бот – контролен панел" Google Sheet + strategy history from Oracle `ADMIN.OA_HIST`; period presets/from–to, strategy filter home 1/home 2/away 1/away 2, live and history KPIs, weekly smooth cumulative chart, by strategy/country/league, recent signals with delay column).
+- [x] Source implemented: Profile → **Тестер на стратегии** over the OddAlerts archive in Oracle `ADMIN.OA_TEST` (15 Bet365 markets; filters probability/value/odds/progress/predictability/type/friendly/Pinnacle rule/countries/period; KPIs incl. ROI at closing, CLV, drawdown, months +/−; years, weekly chart, monthly bars, countries, leagues; presets; saved strategies and comparison of up to 5).
+- [x] API mounted in the existing `api/oracle-archive.js` as `kind=oa-*` (`lib/_route_oa.js`) to keep exactly six Vercel functions. GET uses `APP_ACCESS_TOKEN` (or admin); `oa-setup`/`oa-import` POST require `ADMIN_ACCESS_TOKEN`.
+- [x] Data load is external: `oa_push_deepstats.py` on the OA bot server builds ~2.3M settled rows from `oa_archive.sqlite` and upserts them in 4,000-row batches; strategy history from `istoria.csv`.
+- [x] `npm run check` passes locally (UI contract + existing tests); jsdom smoke test of both screens with mock data passed.
+- [ ] Not yet verified: Vercel deployment, Oracle table creation, data load, sharing the OA sheet with the Google service account (`OA_SPREADSHEET_ID` defaults to the control panel id), real-device rendering.
+
+| 2026-12-12 | V23 OA бот + Тестер на стратегии (`public/oa.js`, `lib/_route_oa.js`, Profile links, assets v225, SW v36) | npm run check passed; jsdom smoke test with mock data; no production run | Share OA sheet with service account, run oa-setup and data push, verify on phone |
